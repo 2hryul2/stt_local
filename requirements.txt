@@ -1,0 +1,15 @@
+# MeetingOverlay - Step 1 (PoC) dependencies
+# PyTorch CUDA build must be installed separately:
+#   pip install torch torchaudio --index-url https://download.pytorch.org/whl/cu124
+
+sounddevice>=0.4.6
+numpy>=1.24.0
+torch>=2.1.0
+torchaudio>=2.1.0
+silero-vad>=5.0
+faster-whisper>=1.0.3
+ctranslate2>=4.0.0
+pyyaml>=6.0
+loguru>=0.7.0
+PyQt6>=6.5.0
+qasync>=0.27.0

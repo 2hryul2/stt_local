@@ -1,0 +1,39 @@
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.Python
+.venv/
+venv/
+env/
+*.egg-info/
+.pytest_cache/
+.mypy_cache/
+
+# 환경/비밀
+.env
+.env.*
+!.env.example
+
+# 빌드 산출물
+dist/
+build/
+*.spec
+
+# 런타임 데이터 (Step 1)
+data/recordings/*
+!data/recordings/.gitkeep
+logs/*
+!logs/.gitkeep
+
+# IDE
+.vscode/
+.idea/
+*.swp
+*.swo
+
+# OS
+Thumbs.db
+Desktop.ini
+.DS_Store

@@ -1,0 +1,57 @@
+# MeetingOverlay — Step 1 (PoC) 설정
+# 모든 하드코딩 값은 여기서 관리 (CLAUDE.md 규칙)
+
+audio:
+  device: 9               # Microphone Array(AMD) DirectSound 2ch — diagnose_mic 검증 RMS=0.07 정상
+  # Android/VB-CABLE 경로는 2026-04-22 취소(R-08 컴플라이언스 리스크 반영).
+  # 인덱스는 디바이스 착탈/VB-CABLE 드라이버 상태로 변동되니 python diagnose_mic.py 로 재검증.
+  # 대체 옵션 (이번 세션 측정값):
+  #   device: 1     # AMD Microphone Array MME — RMS=0.10 가장 강함, 지연 큼
+  #   device: 21    # AMD Microphone Array WASAPI — RMS=0.04 약함
+  #   device: null  # Windows 시스템 기본 마이크
+  sample_rate: 16000      # Whisper / silero-vad 모두 16kHz 요구
+  channels: 1             # mono
+  block_size: 512         # ~32ms @16kHz (silero-vad v5 권장 512샘플 청크와 일치)
+
+vad:
+  # 내장 마이크 신호가 약해 민감도 완화 (threshold 0.6→0.45, min_speech 500→300)
+  # 환각 재발하면 threshold 0.6 / min_speech_ms 500으로 되돌릴 것
+  threshold: 0.45         # silero-vad 확률 임계값 (낮출수록 민감)
+  min_silence_ms: 600     # 침묵 0.6초 지속 시 발화 종료로 판정
+  min_speech_ms: 300      # 0.3초 미만 짧은 잡음/기침은 STT로 보내지 않음
+  pre_speech_padding_ms: 200   # 발화 시작 직전 버퍼를 포함해 첫 음절 잘림 방지
+  post_speech_padding_ms: 200  # 발화 종료 직후 꼬리 보존
+
+stt:
+  model: "large-v3"               # 정확도 우선 (medium 대비 +8~12%p, VRAM ~4.5GB)
+  # 되돌리기: "medium" — VRAM ~2.5GB, 지연 ~1.5s
+  device: "cuda"
+  compute_type: "int8_float16"   # RTX 4060 8GB VRAM 여유 확보 (INT8 완화책)
+  language: "ko"
+  beam_size: 5
+  condition_on_previous_text: true
+  # 문장형이 아닌 용어 나열 형태 권장 — 문장형은 Whisper가 그대로 복사해서
+  # 첫 세그먼트로 뱉는 "prompt echo" 환각을 유발한다.
+  initial_prompt: "용어: RWA, ALM, NPL, KPI, OKR, 리테일, 여신, 심사, 신용평가모형, 프로젝트 파이낸싱, 디지털 트랜스포메이션, AI, 머신러닝, 클라우드, 마이데이터, 오픈뱅킹, 컴플라이언스, 금융감독원, 금융위원회."
+
+storage:
+  recordings_dir: "./data/recordings"
+  logs_dir: "./logs"
+
+# Step 2 — 오버레이 UI (PyQt6 + qasync)
+overlay:
+  enabled: true
+  position: "bottom"              # bottom | top
+  opacity: 0.75                   # 0.0 ~ 1.0 (윈도우 전체 투명도)
+  max_lines: 1                    # 화면 맨 아래 1줄만 표시 (1~5 조정 가능)
+  fade_duration_ms: 300           # 오래된 줄 페이드아웃 시간
+  font_family: "Pretendard, 나눔고딕, 맑은 고딕, Arial"
+  font_size: 20
+  text_color: "#FFFFFF"
+  background_color: "#000000"
+  show_timestamp: true
+  click_through: true             # true 면 오버레이 영역 마우스 이벤트가 뒤 창으로 통과
+  zorder_reassert_interval_ms: 500  # PPT 슬라이드쇼 위 상시 표시를 위한 TOPMOST 재설정 주기
+  width_ratio: 0.8                # 화면 폭 대비 오버레이 폭 비율
+  margin_bottom_px: 20            # 화면 맨 아래에 바짝 붙이기 (작업표시줄 위 여백)
+  margin_top_px: 40               # 상단 표시 시 여백
